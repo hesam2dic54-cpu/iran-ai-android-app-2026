@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRAN AI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #101522;
+      color: white;
+    }
+    header {
+      padding: 18px;
+      text-align: center;
+      background: #19243a;
+      color: #65e6c4;
+      font-size: 23px;
+      font-weight: bold;
+    }
+    #chat {
+      height: calc(100vh - 145px);
+      overflow-y: auto;
+      padding: 15px;
+    }
+    .message {
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 14px;
+      max-width: 90%;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+    .user {
+      background: #245b83;
+      margin-right: auto;
+    }
+    .bot {
+      background: #263248;
+      margin-left: auto;
+    }
+    footer {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #19243a;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #65e6c4;
+      color: #10202b;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>🇮🇷 IRAN AI</header>
+
+<main id="chat">
+  <div class="message bot">
+    سلام! من hesam gang هستم. چطور می‌توانم کمکت کنم؟
+  </div>
+</main>
+
+<footer>
+  <input id="message" placeholder="پیامت را بنویس..." />
+  <button onclick="sendMessage()">ارسال</button>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const question = input.value.trim();
+  if (!question) return;
+
+  addMessage(question, "user");
+  input.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "سیکیم خیاری...";
+  chat.appendChild(loading);
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: question })
+    });
+
+    if (!response.ok) throw new Error("خطا در سرور");
+
+    const data = await response.json();
+    loading.textContent = data.reply || "پاسخی دریافت نشد.";
+  } catch (error) {
+    loading.textContent =
+      "ارتباط با هوش مصنوعی برقرار نشد. ابتدا سرور را اجرا کن.";
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
